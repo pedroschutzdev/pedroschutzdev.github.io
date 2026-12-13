@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revem Essencial · protótipo</title>
+<meta name="claude:search" content="Protótipo navegável de um sistema de gestão no estilo iOS, com agenda do dia, clientes, fichas e caixa do mês. Troca entre quatro ramos: podologia, estética e cílios, barbearia e odontologia, cada um com cor e ficha próprias.">
+<style>
+:root{color-scheme:light;--bg:#F2F2F7;--card:#fff;--ink:#1C1C1E;--ink2:#6C6C70;--sep:#E5E5EA;--ac:#0E8A9A;--acs:#E3F3F5}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+body{background:#DCDCE2;color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body.dark{--bg:#000;--card:#1C1C1E;--ink:#F2F2F7;--ink2:#98989F;--sep:#2C2C2E;background:#111}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+</style>
+</head>
+<body>
+<style>
+.top{max-width:1100px;margin:0 auto;padding:20px 16px 8px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.top h1{font-size:15px;font-weight:600;color:#3A3A3C}body.dark .top h1{color:#AEAEB2}
+.top small{display:block;font-weight:400;color:#8E8E93}
+.seg{display:flex;background:#E3E3E8;border-radius:10px;padding:2px;flex-wrap:wrap}body.dark .seg{background:#2C2C2E}
+.seg button{padding:8px 14px;border-radius:8px;font-size:14px;font-weight:500;min-height:36px}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+.stage{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:28px;max-width:1100px;margin:0 auto;padding:12px 16px 40px;align-items:start}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="top">
+  <h1>Revem Essencial<small>Protótipo com dados de exemplo. Pode mexer à vontade.</small></h1>
+  <div class="seg" id="ramos"></div>
+</header>
+<main class="stage">
+<style>
+.phone{background:var(--bg);border-radius:44px;border:10px solid #1C1C1E;height:min(860px,calc(100vh - 110px));min-height:640px;position:relative;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 60px rgba(0,0,0,.18)}
+@media(max-width:860px){.phone{border:0;border-radius:0;height:calc(100vh - 120px);box-shadow:none;margin:0 -16px}}
+.scr{flex:1;overflow-y:auto;padding:14px 16px 96px}
+.lt{font-size:32px;font-weight:700;letter-spacing:-.02em;margin:8px 0 2px}
+.sub{color:var(--ink2);font-size:14px;margin-bottom:16px}
+.grp{background:var(--card);border-radius:12px;overflow:hidden;margin-bottom:22px}
+.gh{font-size:13px;color:var(--ink2);margin:0 0 6px 14px;text-transform:none}
+.cell{display:flex;align-items:center;gap:12px;padding:11px 14px;min-height:52px;position:relative;width:100%;text-align:left}
+.cell+.cell::before{content:"";position:absolute;top:0;left:14px;right:0;border-top:.5px solid var(--sep)}
+.cell .t{flex:1}.cell .t b{display:block;font-weight:500;font-size:16px}.cell .t span{font-size:13px;color:var(--ink2)}
+.tm{font-size:15px;font-weight:600;width:48px;color:var(--ac)}
+.chev::after{content:"›";color:#C7C7CC;font-size:22px;margin-left:4px}
+.pill{font-size:12px;font-weight:600;padding:4px 9px;border-radius:99px;background:var(--acs);color:var(--ac);white-space:nowrap}
+.pill.ok{background:#E4F6EA;color:#248A3D}.pill.no{background:#FDE7E7;color:#D70015}
+body.dark .pill.ok{background:#12301B}body.dark .pill.no{background:#3A1214}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.kpi{background:var(--card);border-radius:12px;padding:12px 14px}.kpi span{font-size:13px;color:var(--ink2)}.kpi b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em}
+.kpi.hi{background:var(--ac);color:#fff}.kpi.hi span{color:rgba(255,255,255,.8)}
+.av{width:38px;height:38px;border-radius:50%;background:var(--acs);color:var(--ac);display:grid;place-items:center;font-weight:600;font-size:14px;flex:none}
+.search{background:#E3E3E8;border-radius:10px;padding:9px 12px;width:100%;border:0;font-size:16px;margin-bottom:16px}body.dark .search{background:#1C1C1E}
+.fab{position:absolute;right:20px;bottom:96px;width:54px;height:54px;border-radius:50%;background:var(--ac);color:#fff;font-size:30px;line-height:1;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.tabs{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:color-mix(in srgb,var(--card) 85%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:.5px solid var(--sep);padding:6px 0 22px}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#8E8E93;min-height:44px}
+.tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs button.on{color:var(--ac)}
+.ban{position:absolute;left:10px;right:10px;top:10px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:18px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.18);transform:translateY(-140%);transition:transform .35s;z-index:5}
+.ban.show{transform:none}.ban i{width:34px;height:34px;border-radius:8px;background:var(--ac);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:700;flex:none}
+.ban b{font-size:14px}.ban p{font-size:13px;color:var(--ink2)}
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.35);display:none;z-index:4}
+.sheet.show{display:block}
+.sh{position:absolute;left:0;right:0;bottom:0;top:44px;background:var(--bg);border-radius:14px 14px 0 0;display:flex;flex-direction:column}
+.shh{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;font-weight:600;border-bottom:.5px solid var(--sep)}
+.shh button{color:var(--ac);font-size:16px;min-height:44px;padding:0 4px}.shh .ok{font-weight:600}
+.shb{flex:1;overflow-y:auto;padding:16px}
+.fl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;min-height:48px;position:relative}
+.fl+.fl::before{content:"";position:absolute;top:0;left:14px;right:0;border-top:.5px solid var(--sep)}
+.fl label{font-size:16px;flex:none;max-width:48%}
+.fl input,.fl select,.fl textarea{border:0;background:none;text-align:right;font-size:16px;color:var(--ink2);width:100%}
+.fl textarea{text-align:left;min-height:60px;resize:vertical}
+.fl.col{flex-direction:column;align-items:stretch}
+.sw{appearance:none;width:51px;height:31px;border-radius:99px;background:#E9E9EA;position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:left .2s}
+.sw:checked{background:#34C759}.sw:checked::after{left:22px}
+.btn{width:100%;background:var(--ac);color:#fff;border-radius:12px;padding:14px;font-weight:600;font-size:16px;margin-bottom:10px}
+.btn.ghost{background:var(--card);color:var(--ac)}
+.empty{text-align:center;color:var(--ink2);padding:30px 10px}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+</style>
+<div class="phone" id="phone">
+  <div class="ban" id="ban"><i>R</i><div><b id="banT">Revem</b><p id="banP"></p></div></div>
+  <div class="scr" id="scr"></div>
+  <button class="fab" id="fab" aria-label="Novo">+</button>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="sheet" id="sheet"><div class="sh"><div class="shh"><button id="shX">Cancelar</button><span id="shT"></span><button class="ok" id="shOk">Salvar</button></div><div class="shb" id="shB"></div></div></div>
+</div>
+<style>
+.side h2{font-size:28px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}
+.side>p{color:#3A3A3C;margin-bottom:18px;max-width:60ch}body.dark .side>p{color:#AEAEB2}
+.side .grp ul{list-style:none}.side li{padding:10px 14px;position:relative;font-size:15px}
+.side li+li::before{content:"";position:absolute;top:0;left:14px;right:0;border-top:.5px solid var(--sep)}
+.side li b{font-weight:600}.side li span{display:block;font-size:13px;color:var(--ink2)}
+.tag{display:inline-block;font-size:11px;font-weight:600;color:var(--ac);background:var(--acs);border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+.prem li{color:var(--ink2)}
+</style>
+<aside class="side" id="side"></aside>
+</main>
+<script>
+{
+const R={
+ podo:{n:'Podologia',ac:'#0E8A9A',acs:'#E1F2F4',dark:false,cli:'Pacientes',serv:[['Podoprofilaxia',90],['Unha encravada',120],['Órtese',150],['Tratamento de micose',110],['Reflexologia',80]],
+  ficha:[['Diabetes','sw'],['Usa anticoagulante','sw'],['Alergias','tx'],['Medicamentos em uso','tx'],['Tipo de pisada','sel','Normal|Pronada|Supinada'],['Calçado do dia a dia','tx'],['Observações','ta']],
+  ret:'Retorno em 30 dias',
+  fx:[['Ficha de anamnese podológica','diabetes, circulação, alergias, medicamentos'],['Retorno automático','sugere a próxima visita conforme o procedimento']]},
+ est:{n:'Estética e cílios',ac:'#C2577A',acs:'#F8E6EC',dark:false,cli:'Clientes',serv:[['Extensão fio a fio',160],['Volume russo',200],['Manutenção',90],['Lash lifting',120],['Design de sobrancelha',50]],
+  ficha:[['Técnica','sel','Fio a fio|Volume brasileiro|Volume russo|Mega volume'],['Curvatura','sel','C|CC|D|L'],['Espessura','sel','0,05|0,07|0,10|0,15'],['Tamanhos (mapping)','tx'],['Alergia a cola','sw'],['Usa lente de contato','sw'],['Observações','ta']],
+  ret:'Manutenção em 15 dias',
+  fx:[['Ficha técnica dos cílios','técnica, curvatura, espessura e mapping de cada cliente'],['Lembrete de manutenção','avisa quando a cliente está perto do prazo']]},
+ barb:{n:'Barbearia',ac:'#C8A15A',acs:'#2A2620',dark:true,cli:'Clientes',serv:[['Corte',45],['Barba',35],['Corte + barba',70],['Pigmentação',40],['Sobrancelha',15]],
+  ficha:[['Corte preferido','tx'],['Máquina na lateral','sel','0|0,5|1|1,5|2|3'],['Barba','sel','Não faz|Desenhada|Lenhador|Degradê'],['Observações','ta']],
+  ret:'Volta em 20 dias',
+  fx:[['Cartão fidelidade','a cada 10 cortes, 1 grátis, contado sozinho'],['Preferências do cliente','corte, máquina e barba salvos pra próxima']]},
+ odon:{n:'Odontologia',ac:'#7D6E5D',acs:'#EFEBE6',dark:false,cli:'Pacientes',serv:[['Avaliação',0],['Limpeza',180],['Restauração',250],['Clareamento',900],['Canal',800]],
+  ficha:[['Hipertensão','sw'],['Diabetes','sw'],['Gestante','sw'],['Alergia a anestesia','sw'],['Medicamentos em uso','tx'],['Queixa principal','ta']],
+  ret:'Retorno em 6 meses',
+  fx:[['Anamnese odontológica','saúde geral, alergias e queixa principal'],['Orçamento e plano de tratamento','procedimentos com status: a fazer, em andamento, feito']]}
+};
+const COM=[['Agenda do dia e da semana','confirmado, atendido ou faltou'],['Cadastro de clientes','com histórico de atendimentos'],['Serviços e preços','cada serviço com valor e duração'],['Caixa do mês','entradas, saídas e quanto sobrou'],['Retornos','lista de quem precisa voltar'],['Avisos no celular','novo agendamento e lembrete do dia'],['Lembrete no WhatsApp','mensagem pronta pro cliente, com 1 toque']];
+const PREM=['Sua marca, suas cores e funções sob medida','Fotos dos atendimentos','Mais de 1 usuário e comissões','Ficha em PDF com assinatura','Site junto'];
+const NM=['Ana Paula Souza','Bruno Lima','Carla Mendes','Diego Rocha','Elisa Ferreira','Fábio Nunes','Gabriela Costa'];
+const NMB=['André Silva','Bruno Lima','Caio Mendes','Diego Rocha','Eduardo Ferreira','Fábio Nunes','Gustavo Costa'];
+const S={ramo:'podo',tab:'hoje',db:{}};{const h=location.hash.slice(1);if(R[h])S.ramo=h}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>'R$ '+v.toLocaleString('pt-BR');
+const ini=n=>n.split(' ').map(p=>p[0]).slice(0,2).join('');
+function seed(k){
+ const r=R[k];const cl=(k=='barb'?NMB:NM).map((n,i)=>({id:i,n,tel:'(51) 9 9'+(800+i*37)+'-'+(1000+i*311),ficha:{},hist:[{d:'há '+(10+i*4)+' dias',s:r.serv[i%5][0]}],fid:k=='barb'?(i*3)%10:0}));
+ const hs=['08:30','09:30','10:30','13:30','14:30','15:30','16:30'];
+ const ag=hs.map((h,i)=>({h,c:i,s:r.serv[(i+1)%5],st:i<2?'feito':i==2?'faltou':'conf'}));
+ const cx=[{d:'Aluguel',v:-900},{d:'Material',v:-240},...ag.filter(a=>a.st=='feito').map(a=>({d:a.s[0]+' · '+(k=='barb'?NMB:NM)[a.c].split(' ')[0],v:a.s[1]})),{d:'Semana passada',v:3150}];
+ return {cl,ag,cx};
+}
+function db(){return S.db[S.ramo]||(S.db[S.ramo]=seed(S.ramo))}
+const IC={hoje:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',cli:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',cx:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/>',ret:'<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/>'};
+function tabs(){const r=R[S.ramo];$('tabs').innerHTML=[['hoje','Agenda'],['cli',r.cli],['ret','Retornos'],['cx','Caixa']].map(([k,l])=>`<button data-t="${k}" class="${S.tab==k?'on':''}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${l}</button>`).join('')}
+function view(){
+ const r=R[S.ramo],d=db();let h='';
+ if(S.tab=='hoje'){
+  const hoje=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  const fat=d.ag.filter(a=>a.st=='feito').reduce((s,a)=>s+a.s[1],0);
+  h=`<p class="lt">Hoje</p><p class="sub">${hoje}</p>
+  <div class="kpis"><div class="kpi hi"><span>Atendimentos</span><b>${d.ag.length}</b></div><div class="kpi"><span>Recebido hoje</span><b>${brl(fat)}</b></div></div>
+  <p class="gh">Agenda</p><div class="grp">${d.ag.length?d.ag.map((a,i)=>`<button class="cell" data-ag="${i}"><span class="tm">${a.h}</span><span class="t"><b>${esc(d.cl[a.c].n)}</b><span>${esc(a.s[0])}</span></span><span class="pill ${a.st=='feito'?'ok':a.st=='faltou'?'no':''}">${a.st=='feito'?'Atendido':a.st=='faltou'?'Faltou':'Confirmado'}</span></button>`).join(''):'<p class="empty">Nenhum horário hoje</p>'}</div>`;
+ }else if(S.tab=='cli'){
+  h=`<p class="lt">${r.cli}</p><p class="sub">${d.cl.length} cadastrados</p><input class="search" id="q" placeholder="Buscar" value="${esc(S.q||'')}" aria-label="Buscar"><div class="grp">${d.cl.filter(c=>!S.q||c.n.toLowerCase().includes(S.q.toLowerCase())).map(c=>`<button class="cell chev" data-c="${c.id}"><span class="av">${esc(ini(c.n))}</span><span class="t"><b>${esc(c.n)}</b><span>${esc(c.hist[0]?('Último: '+c.hist[0].s+', '+c.hist[0].d):'Sem atendimentos')}</span></span>${S.ramo=='barb'?`<span class="pill">${c.fid}/10</span>`:''}</button>`).join('')}</div>`;
+ }else if(S.tab=='ret'){
+  h=`<p class="lt">Retornos</p><p class="sub">${r.ret} · quem já está no prazo</p><div class="grp">${d.cl.slice(2,6).map(c=>`<div class="cell"><span class="av">${esc(ini(c.n))}</span><span class="t"><b>${esc(c.n)}</b><span>Último: ${esc(c.hist[0].s)}, ${esc(c.hist[0].d)}</span></span><a class="pill ok" href="https://wa.me/?text=${encodeURIComponent('Oi, '+c.n.split(' ')[0]+'! Tudo bem? Já está na hora do seu retorno. Quer que eu reserve um horário essa semana?')}" target="_blank" rel="noopener">WhatsApp</a></div>`).join('')}</div><p class="sub">O botão abre o WhatsApp com a mensagem pronta.</p>`;
+ }else{
+  const ent=d.cx.filter(x=>x.v>0).reduce((s,x)=>s+x.v,0),sai=-d.cx.filter(x=>x.v<0).reduce((s,x)=>s+x.v,0);
+  h=`<p class="lt">Caixa</p><p class="sub">${new Date().toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</p>
+  <div class="kpis"><div class="kpi"><span>Entrou</span><b>${brl(ent)}</b></div><div class="kpi"><span>Saiu</span><b>${brl(sai)}</b></div></div>
+  <div class="kpis"><div class="kpi hi" style="grid-column:1/-1"><span>Sobrou no mês</span><b>${brl(ent-sai)}</b></div></div>
+  <p class="gh">Lançamentos</p><div class="grp">${d.cx.map(x=>`<div class="cell"><span class="t"><b>${esc(x.d)}</b></span><b style="color:${x.v<0?'#D70015':'#248A3D'}">${x.v<0?'−':'+'} ${brl(Math.abs(x.v))}</b></div>`).join('')}</div>`;
+ }
+ $('scr').innerHTML=h;$('scr').scrollTop=0;
+ const q=$('q');if(q)q.oninput=()=>{S.q=q.value;const p=q.selectionStart;view();const n=$('q');n.focus();n.setSelectionRange(p,p)};
+}
+function side(){const r=R[S.ramo];$('side').innerHTML=`<h2>O que vem no Essencial</h2><p>Igual pra todos os ramos, mais o que é próprio de ${esc(r.n.toLowerCase())}. Troque o ramo lá em cima pra ver os outros.</p>
+<p class="gh">Pra todos</p><div class="grp"><ul>${COM.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul></div>
+<p class="gh">Só de ${esc(r.n.toLowerCase())}</p><div class="grp"><ul>${r.fx.map(([a,b])=>`<li><b>${a}</b><span class="tag">${esc(r.n)}</span><span>${b}</span></li>`).join('')}</ul></div>
+<p class="gh">Fica no Premium</p><div class="grp prem"><ul>${PREM.map(a=>`<li>${a}</li>`).join('')}</ul></div>`}
+function ramos(){$('ramos').innerHTML=Object.entries(R).map(([k,r])=>`<button data-r="${k}" class="${S.ramo==k?'on':''}">${r.n}</button>`).join('')}
+function apply(){const r=R[S.ramo];document.documentElement.style.setProperty('--ac',r.ac);document.documentElement.style.setProperty('--acs',r.acs);document.body.classList.toggle('dark',r.dark);ramos();tabs();view();side()}
+let shSave=null;
+function sheet(t,body,save,ok='Salvar'){$('shT').textContent=t;$('shB').innerHTML=body;$('shOk').textContent=ok;$('shOk').style.visibility=save?'visible':'hidden';shSave=save;$('sheet').classList.add('show')}
+function close(){$('sheet').classList.remove('show')}
+function field([l,t,o],v,i){const id='f'+i;
+ if(t=='sw')return `<div class="fl"><label for="${id}">${l}</label><input type="checkbox" class="sw" id="${id}" ${v?'checked':''}></div>`;
+ if(t=='sel')return `<div class="fl"><label for="${id}">${l}</label><select id="${id}"><option value="">Escolher</option>${o.split('|').map(x=>`<option ${v==x?'selected':''}>${x}</option>`).join('')}</select></div>`;
+ if(t=='ta')return `<div class="fl col"><label for="${id}">${l}</label><textarea id="${id}" placeholder="Escreva aqui">${esc(v||'')}</textarea></div>`;
+ return `<div class="fl"><label for="${id}">${l}</label><input id="${id}" value="${esc(v||'')}" placeholder="Toque pra escrever"></div>`}
+let bt;
+function notify(t,p){$('banT').textContent=t;$('banP').textContent=p;$('ban').classList.add('show');clearTimeout(bt);bt=setTimeout(()=>$('ban').classList.remove('show'),3200)}
+function openCli(id){const r=R[S.ramo],c=db().cl[id];
+ sheet(c.n,`<p class="gh">Contato</p><div class="grp"><div class="fl"><label>Telefone</label><input value="${esc(c.tel)}" readonly></div></div>
+ ${S.ramo=='barb'?`<p class="gh">Cartão fidelidade</p><div class="grp"><div class="fl"><label>Cortes</label><b>${c.fid} de 10</b></div></div>`:''}
+ <p class="gh">Ficha de ${esc(r.n.toLowerCase())}</p><div class="grp">${r.ficha.map((f,i)=>field(f,c.ficha[i],i)).join('')}</div>
+ <p class="gh">Histórico</p><div class="grp">${c.hist.map(x=>`<div class="cell"><span class="t"><b>${esc(x.s)}</b><span>${esc(x.d)}</span></span></div>`).join('')}</div>`,()=>{r.ficha.forEach((f,i)=>{const e=$('f'+i);c.ficha[i]=f[1]=='sw'?e.checked:e.value});notify('Ficha salva',c.n)})}
+function openAg(i){const d=db(),a=d.ag[i],c=d.cl[a.c];
+ sheet(a.h+' · '+c.n.split(' ')[0],`<div class="grp"><div class="fl"><label>Serviço</label><b>${esc(a.s[0])}</b></div><div class="fl"><label>Valor</label><b>${brl(a.s[1])}</b></div></div>
+ <button class="btn" data-st="feito">Marcar como atendido</button><button class="btn ghost" data-st="faltou">Marcar falta</button><button class="btn ghost" data-ficha="${a.c}">Abrir ficha</button>`,null);
+ $('shB').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ficha){openCli(+b.dataset.ficha);return}
+  if(b.dataset.st){if(b.dataset.st=='feito'&&a.st!='feito'){d.cx.push({d:a.s[0]+' · '+c.n.split(' ')[0],v:a.s[1]});c.hist.unshift({d:'hoje',s:a.s[0]});if(S.ramo=='barb')c.fid=(c.fid+1)%10}a.st=b.dataset.st;close();view()}}}
+function newAg(){const r=R[S.ramo],d=db();
+ sheet('Novo horário',`<div class="grp"><div class="fl"><label for="nc">${r.cli.slice(0,-1)}</label><select id="nc">${d.cl.map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join('')}</select></div>
+ <div class="fl"><label for="ns">Serviço</label><select id="ns">${r.serv.map((s,i)=>`<option value="${i}">${s[0]} · ${brl(s[1])}</option>`).join('')}</select></div>
+ <div class="fl"><label for="nh">Horário</label><input id="nh" type="time" value="17:30"></div></div><p class="sub">Ao salvar, chega o aviso no celular.</p>`,()=>{const a={h:$('nh').value||'17:30',c:+$('nc').value,s:r.serv[+$('ns').value],st:'conf'};d.ag.push(a);d.ag.sort((x,y)=>x.h.localeCompare(y.h));S.tab='hoje';tabs();view();notify('Novo agendamento',d.cl[a.c].n+' · '+a.s[0]+' às '+a.h)})}
+function newCli(){const r=R[S.ramo],d=db();
+ sheet('Novo cadastro',`<div class="grp"><div class="fl"><label for="nn">Nome</label><input id="nn" placeholder="Nome completo"></div><div class="fl"><label for="nt">Telefone</label><input id="nt" inputmode="tel" placeholder="(51) 9 0000-0000"></div></div>`,()=>{const n=$('nn').value.trim();if(!n)return false;d.cl.unshift({id:d.cl.length,n,tel:$('nt').value,ficha:{},hist:[],fid:0});d.cl.forEach((c,i)=>c.id=i);d.ag.forEach(a=>a.c++);view()})}
+function newCx(){const d=db();
+ sheet('Novo lançamento',`<div class="grp"><div class="fl"><label for="xt">Tipo</label><select id="xt"><option value="1">Entrada</option><option value="-1">Saída</option></select></div><div class="fl"><label for="xd">Descrição</label><input id="xd" placeholder="Ex.: material"></div><div class="fl"><label for="xv">Valor</label><input id="xv" inputmode="decimal" placeholder="0"></div></div>`,()=>{const v=parseFloat(($('xv').value||'').replace(',','.'));if(!v)return false;d.cx.unshift({d:$('xd').value||'Lançamento',v:v*+$('xt').value});view()})}
+$('ramos').onclick=e=>{const b=e.target.closest('button');if(b){S.ramo=b.dataset.r;S.q='';apply()}};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.t;tabs();view()}};
+$('scr').onclick=e=>{const b=e.target.closest('[data-c],[data-ag]');if(!b)return;b.dataset.c!=null?openCli(+b.dataset.c):openAg(+b.dataset.ag)};
+$('fab').onclick=()=>S.tab=='cli'?newCli():S.tab=='cx'?newCx():newAg();
+$('shX').onclick=close;
+$('shOk').onclick=()=>{if(shSave&&shSave()===false)return;close()};
+$('sheet').onclick=e=>{if(e.target.id=='sheet')close()};
+apply();
+setTimeout(()=>notify('Lembrete do dia','Você tem 7 atendimentos hoje'),900);
+}
+</script>
+</body>
+</html>
