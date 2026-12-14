@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Revem Essencial · protótipo</title>
+<title>Revem · demonstração</title>
 <meta name="claude:search" content="Protótipo navegável de um sistema de gestão no estilo iOS, com agenda do dia, clientes, fichas e caixa do mês. Troca entre quatro ramos: podologia, estética e cílios, barbearia e odontologia, cada um com cor e ficha próprias.">
 <style>
 :root{color-scheme:light;--bg:#F2F2F7;--card:#fff;--ink:#1C1C1E;--ink2:#6C6C70;--sep:#E5E5EA;--ac:#0E8A9A;--acs:#E3F3F5}
@@ -27,7 +27,7 @@ button{cursor:pointer;border:0;background:none}
 @media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
 </style>
 <header class="top">
-  <h1>Revem Essencial<small>Protótipo com dados de exemplo. Pode mexer à vontade.</small></h1>
+  <h1>Revem<small>Demonstração com dados de exemplo. Pode mexer à vontade.</small></h1>
   <div class="seg" id="ramos"></div>
 </header>
 <main class="stage">
@@ -159,10 +159,10 @@ function view(){
  $('scr').innerHTML=h;$('scr').scrollTop=0;
  const q=$('q');if(q)q.oninput=()=>{S.q=q.value;const p=q.selectionStart;view();const n=$('q');n.focus();n.setSelectionRange(p,p)};
 }
-function side(){const r=R[S.ramo];$('side').innerHTML=`<h2>O que vem no Essencial</h2><p>Igual pra todos os ramos, mais o que é próprio de ${esc(r.n.toLowerCase())}. Troque o ramo lá em cima pra ver os outros.</p>
+function side(){const r=R[S.ramo];$('side').innerHTML=`<h2>O que vem no sistema</h2><p>A base de todos os ramos, mais o que é próprio de ${esc(r.n.toLowerCase())}. Troque o ramo lá em cima pra ver os outros.</p>
 <p class="gh">Pra todos</p><div class="grp"><ul>${COM.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul></div>
 <p class="gh">Só de ${esc(r.n.toLowerCase())}</p><div class="grp"><ul>${r.fx.map(([a,b])=>`<li><b>${a}</b><span class="tag">${esc(r.n)}</span><span>${b}</span></li>`).join('')}</ul></div>
-<p class="gh">Fica no Premium</p><div class="grp prem"><ul>${PREM.map(a=>`<li>${a}</li>`).join('')}</ul></div>`}
+<p class="gh">No Premium, ainda tem</p><div class="grp prem"><ul>${PREM.map(a=>`<li>${a}</li>`).join('')}</ul></div>`}
 function ramos(){$('ramos').innerHTML=Object.entries(R).map(([k,r])=>`<button data-r="${k}" class="${S.ramo==k?'on':''}">${r.n}</button>`).join('')}
 function apply(){const r=R[S.ramo];document.documentElement.style.setProperty('--ac',r.ac);document.documentElement.style.setProperty('--acs',r.acs);document.body.classList.toggle('dark',r.dark);ramos();tabs();view();side()}
 let shSave=null;
