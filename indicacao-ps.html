@@ -175,6 +175,12 @@ h2{font-weight:700;letter-spacing:-.02em}
   .fim-bts .bt{flex:1 1 100%}
   .lbl{font-size:12px}
 }
+/* tabelas e cartões não cortam em largura média */
+section.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.cmp{grid-template-columns:minmax(0,1fr) auto auto}
+.cmp span{padding-left:12px;padding-right:12px}
+.row span{white-space:nowrap}
+.row{flex-wrap:wrap}
 </style>
 </head>
 <body>
